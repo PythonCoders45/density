@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhET Density Simulation Quiz (Final)</title>
+    <style>
+        /* BASE & LAYOUT STYLES */
+        body {
+            font-family: 'Verdana', sans-serif; /* Changed Font */
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align content to the top */
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-content {
+            display: flex;
+            width: 100%;
+            max-width: 1200px; /* Wider layout for the iframe */
+            gap: 20px;
+        }
+
+        /* QUIZ CONTAINER STYLES */
+        .quiz-container {
+            flex: 1; /* Takes up 50% of available space */
+            max-width: 600px;
+            background: #2b2b2b;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            min-height: 700px; /* Ensure content box is tall enough */
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+        .question-card {
+            display: none;
+            padding: 20px 0;
+        }
+        .question-card.active {
+            display: block;
+        }
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* OPTIONS STYLES */
+        .options label {
+            display: block;
+            background-color: #3c3c3c;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border 0.2s;
+            border: 1px solid #3c3c3c;
+        }
+        .options label:hover {
+            background-color: #4a4a4a;
+        }
+        .options input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: #007bff;
+        }
+
+        /* CONTROLS & BUTTON STYLES */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #prev-btn {
+            background-color: #555;
+            color: #fff;
+        }
+        #next-btn, #submit-btn {
+            background-color: #007bff;
+            color: #fff;
+        }
+        #submit-btn {
+            display: none;
+            width: 100%;
+        }
+
+        /* RESULTS & ALREADY TAKEN STYLES */
+        .results-container, #already-taken {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #3c3c3c;
+            border-radius: 8px;
+        }
+        .result-item {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-left: 4px solid;
+        }
+        .correct {
+            border-left-color: #28a745;
+        }
+        .incorrect {
+            border-left-color: #dc3545;
+        }
+        .rationale {
+            font-size: 0.9em;
+            margin-top: 5px;
+            padding: 5px;
+            background-color: #4a4a4a;
+            border-radius: 4px;
+        }
+        .score {
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #28a745;
+        }
+        
+        /* PROGRESS BAR STYLES */
+        .progress-bar {
+            height: 8px;
+            background-color: #3c3c3c;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .progress {
+            height: 100%;
+            width: 0%;
+            background-color: #007bff;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* IFRAME STYLES (PhET SIMULATION) */
+        .simulation-container {
+            flex: 1; /* Takes up 50% of available space */
+            padding: 20px;
+            background: #2b2b2b;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .simulation-container h2 {
+            color: #007bff;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        #phet-iframe {
+            width: 100%;
+            height: 600px; /* Adjust height for the simulation */
+            border: none;
+            border-radius: 8px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-content">
+    
+    <div class="quiz-container">
+        <h1>⚛️ PhET Density Simulation Quiz</h1>
+
+        <div id="already-taken" style="display: none;">
+            <h2>Quiz Already Completed!</h2>
+            <p>Your previous score is stored in your browser. You cannot retake the quiz.</p>
+            <p>Scroll down to review your results.</p>
+        </div>
+
+        <div id="quiz-area">
+            <div class="progress-bar"><div class="progress" id="progress-indicator"></div></div>
+
+            <form id="quiz-form">
+                <div class="question-card active" data-q="1">
+                    <p class="question-text">1. Density is a measure of how much matter is packed into a certain space. What is the correct mathematical formula for density?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q1" value="A"> A. Density = Volume / Mass</label>
+                        <label><input type="radio" name="q1" value="B"> B. Density = Mass / Volume</label>
+                        <label><input type="radio" name="q1" value="C"> C. Density = Mass x Volume</label>
+                        <label><input type="radio" name="q1" value="D"> D. Density = Mass + Volume</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="2">
+                    <p class="question-text">2. A block in the simulation has a mass of 10.0 kg and a volume of 5.0 L. What is the density of the block?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q2" value="A"> A. 50.0 kg/L</label>
+                        <label><input type="radio" name="q2" value="B"> B. 0.5 kg/L</label>
+                        <label><input type="radio" name="q2" value="C"> C. 2.0 kg/L</label>
+                        <label><input type="radio" name="q2" value="D"> D. 15.0 kg/L</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="3">
+                    <p class="question-text">3. The PhET water density is 1.00 kg/L. If an object has a density of 1.15 kg/L, what will happen when you place it in the water?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q3" value="A"> A. It will sink to the bottom.</label>
+                        <label><input type="radio" name="q3" value="B"> B. It will float on the surface.</label>
+                        <label><input type="radio" name="q3" value="C"> C. It will remain suspended in the middle.</label>
+                        <label><input type="radio" name="q3" value="D"> D. Its mass will decrease until it floats.</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="4">
+                    <p class="question-text">4. If a sample has a density of 0.40 kg/L and a mass of 2.0 kg, what volume does it occupy?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q4" value="A"> A. 0.8 L</label>
+                        <label><input type="radio" name="q4" value="B"> B. 5.0 L</label>
+                        <label><input type="radio" name="q4" value="C"> C. 2.4 L</label>
+                        <label><input type="radio" name="q4" value="D"> D. 4.0 L</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="5">
+                    <p class="question-text">5. Density is a characteristic property. If you cut a block of 'Gold' exactly in half, what happens to the density of the two new smaller pieces?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q5" value="A"> A. The density of each half decreases by half.</label>
+                        <label><input type="radio" name="q5" value="B"> B. The density of each half stays the same.</label>
+                        <label><input type="radio" name="q5" value="C"> C. The density of each half doubles.</label>
+                        <label><input type="radio" name="q5" value="D"> D. The density becomes equal to the water's density.</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="6">
+                    <p class="question-text">6. You calculate the density of a block to be 2.70 kg/L. Which material from the PhET simulation is this block most likely made of?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q6" value="A"> A. Wood (0.40 kg/L)</label>
+                        <label><input type="radio" name="q6" value="B"> B. Aluminum (2.70 kg/L)</label>
+                        <label><input type="radio" name="q6" value="C"> C. Gold (19.30 kg/L)</label>
+                        <label><input type="radio" name="q6" value="D"> D. Brick (2.00 kg/L)</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="7">
+                    <p class="question-text">7. An object has a volume of 4.0 L and a density of 1.5 kg/L. What is the mass of the object?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q7" value="A"> A. 6.0 kg</label>
+                        <label><input type="radio" name="q7" value="B"> B. 5.5 kg</label>
+                        <label><input type="radio" name="q7" value="C"> C. 2.5 kg</label>
+                        <label><input type="radio" name="q7" value="D"> D. 0.375 kg</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="8">
+                    <p class="question-text">8. If mass is measured in grams (g) and volume in milliliters (mL), what are the correct units for density?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q8" value="A"> A. mL/g</label>
+                        <label><input type="radio" name="q8" value="B"> B. g x mL</label>
+                        <label><input type="radio" name="q8" value="C"> C. g/mL</label>
+                        <label><input type="radio" name="q8" value="D"> D. g + mL</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="9">
+                    <p class="question-text">9. A block of 'Ice' (0.92 kg/L) is placed in water (1.00 kg/L). What observation will you make in the simulation?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q9" value="A"> A. It will sink completely.</label>
+                        <label><input type="radio" name="q9" value="B"> B. It will float with some part above the water.</label>
+                        <label><input type="radio" name="q9" value="C"> C. It will hover at the bottom.</label>
+                        <label><input type="radio" name="q9" value="D"> D. It will instantly dissolve.</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="10">
+                    <p class="question-text">10. Why is the statement, 'A block of Gold is always heavier than a block of Aluminum,' misleading in terms of density?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q10" value="A"> A. Gold and Aluminum have the same density.</label>
+                        <label><input type="radio" name="q10" value="B"> B. A large block of Aluminum can have a greater mass ('be heavier') than a small block of Gold.</label>
+                        <label><input type="radio" name="q10" value="C"> C. Density only applies to liquids.</label>
+                        <label><input type="radio" name="q10" value="D"> D. Aluminum is actually denser than Gold.</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="11">
+                    <p class="question-text">11. Block A has Mass 20 kg and Volume 4 L. Block B has Mass 20 kg and Volume 8 L. Which block is denser?</p>
+                    <div class="options">
+                        <label><input type="radio" name="q11" value="A"> A. Block A</label>
+                        <label><input type="radio" name="q11" value="B"> B. Block B</label>
+                        <label><input type="radio" name="q11" value="C"> C. They have the same density.</label>
+                        <label><input type="radio" name="q11" value="D"> D. Not enough information.</label>
+                    </div>
+                </div>
+
+                <div class="question-card" data-q="12">
+                    <p class="question-text">12. You switch the liquid in the tank from Water (1.00 kg/L) to an unknown oil (0.85 kg/L). A block that previously floated at the top will now...</p>
+                    <div class="options">
+                        <label><input type="radio" name="q12" value="A"> A. Sink to the bottom.</label>
+                        <label><input type="radio" name="q12" value="B"> B. Continue to float, but lower in the liquid.</label>
+                        <label><input type="radio" name="q12" value="C"> C. Float higher in the liquid.</label>
+                        <label><input type="radio" name="q12" value="D"> D. Stay exactly the same.</label>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button type="button" class="button" id="prev-btn" disabled>Previous</button>
+                    <button type="button" class="button" id="next-btn">Next</button>
+                    <button type="button" class="button" id="submit-btn" style="display: none;">Submit Quiz</button>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="results-container" id="results" style="display: none;">
+            <h2>Quiz Results</h2>
+            <div class="score" id="final-score"></div>
+            <h3>Review:</h3>
+            <div id="review-area"></div>
+            </div>
+    </div>
+
+    <div class="simulation-container">
+        <h2>PhET Density Simulation</h2>
+        <iframe 
+            id="phet-iframe" 
+            src="https://phet.colorado.edu/sims/html/density/latest/density_en.html" 
+            allowfullscreen>
+        </iframe>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'phetDensityQuizScore';
+    
+    // Quiz Data
+    const questions = [
+        { id: 1, text: "Density is a measure of how much matter is packed into a certain space. What is the correct mathematical formula for density?", answer: "B", rationale: "Density (rho) is the mass (m) of an object divided by the volume (V) it occupies. The formula is Density = Mass / Volume." },
+        { id: 2, text: "A block in the simulation has a mass of 10.0 kg and a volume of 5.0 L. What is the density of the block?", answer: "C", rationale: "Density is Mass / Volume: 10.0 kg / 5.0 L = 2.0 kg/L." },
+        { id: 3, text: "The PhET water density is 1.00 kg/L. If an object has a density of 1.15 kg/L, what will happen when you place it in the water?", answer: "A", rationale: "An object sinks because its density (1.15 kg/L) is greater than the fluid's density (1.00 kg/L)." },
+        { id: 4, text: "If a sample has a density of 0.40 kg/L and a mass of 2.0 kg, what volume does it occupy?", answer: "B", rationale: "Rearrange the formula: Volume = Mass / Density. 2.0 kg / 0.40 kg/L = 5.0 L." },
+        { id: 5, text: "Density is a characteristic property. If you cut a block of 'Gold' exactly in half, what happens to the density of the two new smaller pieces?", answer: "B", rationale: "When you cut the block, both the mass and volume are halved, so their ratio (density) remains constant." },
+        { id: 6, text: "You calculate the density of a block to be 2.70 kg/L. Which material from the PhET simulation is this block most likely made of?", answer: "B", rationale: "The density 2.70 kg/L precisely matches the characteristic density for Aluminum." },
+        { id: 7, text: "An object has a volume of 4.0 L and a density of 1.5 kg/L. What is the mass of the object?", answer: "A", rationale: "Rearrange the formula: Mass = Density x Volume. 1.5 kg/L x 4.0 L = 6.0 kg." },
+        { id: 8, text: "If mass is measured in grams (g) and volume in milliliters (mL), what are the correct units for density?", answer: "C", rationale: "Since density is Mass / Volume, the units are g/mL." },
+        { id: 9, text: "A block of 'Ice' (0.92 kg/L) is placed in water (1.00 kg/L). What observation will you make in the simulation?", answer: "B", rationale: "Since the ice is less dense than the water, it will float with some part above the water." },
+        { id: 10, text: "Why is the statement, 'A block of Gold is always heavier than a block of Aluminum,' misleading in terms of density?", answer: "B", rationale: "Density is an intensive property, while mass ('heaviness') is an extensive property. A large, less dense block can have a greater total mass than a small, dense block." },
+        { id: 11, text: "Block A has Mass 20 kg and Volume 4 L. Block B has Mass 20 kg and Volume 8 L. Which block is denser?", answer: "A", rationale: "Block A density: 20/4 = 5 kg/L. Block B density: 20/8 = 2.5 kg/L. Block A is denser." },
+        { id: 12, text: "You switch the liquid in the tank from Water (1.00 kg/L) to an unknown oil (0.85 kg/L). A block that previously floated at the top will now...", answer: "B", rationale: "The block will still float but will sink slightly lower in the less dense oil to displace less fluid." }
+    ];
+
+    let currentQuestion = 0;
+    const qCards = document.querySelectorAll('.question-card');
+    const form = document.getElementById('quiz-form');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const quizArea = document.getElementById('quiz-area');
+    const resultsContainer = document.getElementById('results');
+    const reviewArea = document.getElementById('review-area');
+    const finalScore = document.getElementById('final-score');
+    const progressIndicator = document.getElementById('progress-indicator');
+    const alreadyTakenDiv = document.getElementById('already-taken');
+    const totalQuestions = questions.length;
+
+    // --- Local Storage Check and Initialization ---
+    function initializeQuiz() {
+        const storedResults = localStorage.getItem(STORAGE_KEY);
+        if (storedResults) {
+            // Quiz was already taken
+            quizArea.style.display = 'none';
+            alreadyTakenDiv.style.display = 'block';
+            displayResults(JSON.parse(storedResults));
+        } else {
+            // Start the quiz
+            showQuestion(currentQuestion);
+            resultsContainer.style.display = 'none';
+        }
+    }
+
+    // --- Quiz Flow Functions ---
+    function showQuestion(index) {
+        qCards.forEach((card, i) => {
+            card.classList.remove('active');
+            if (i === index) {
+                card.classList.add('active');
+            }
+        });
+        updateControls(index);
+        updateProgress(index);
+    }
+
+    function updateControls(index) {
+        prevBtn.disabled = index === 0;
+        nextBtn.style.display = index === totalQuestions - 1 ? 'none' : 'inline-block';
+        submitBtn.style.display = index === totalQuestions - 1 ? 'inline-block' : 'none';
+    }
+
+    function updateProgress(index) {
+        const percentage = ((index + 1) / totalQuestions) * 100;
+        progressIndicator.style.width = percentage + '%';
+    }
+
+    function calculateScore() {
+        let score = 0;
+        const results = [];
+
+        questions.forEach(q => {
+            const selectedOption = form.elements[`q${q.id}`];
+            const userAnswer = selectedOption ? selectedOption.value : 'N/A';
+            const isCorrect = userAnswer === q.answer;
+
+            if (isCorrect) {
+                score++;
+            }
+            
+            // Collect results for storage
+            results.push({
+                id: q.id,
+                userAnswer: userAnswer,
+                isCorrect: isCorrect,
+                correctAnswer: q.answer
+            });
+        });
+
+        const finalResults = {
+            score: score,
+            total: totalQuestions,
+            percentage: ((score / totalQuestions) * 100).toFixed(0),
+            detailedResults: results
+        };
+
+        // Store results and display them
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(finalResults));
+        displayResults(finalResults);
+        
+        // Hide quiz interface
+        quizArea.style.display = 'none';
+    }
+
+    function displayResults(finalResults) {
+        reviewArea.innerHTML = '';
+        finalScore.textContent = `You scored ${finalResults.score} out of ${finalResults.total} (${finalResults.percentage}%)!`;
+        
+        // Loop through questions to display review
+        questions.forEach(q => {
+            const result = finalResults.detailedResults.find(r => r.id === q.id);
+            const isCorrect = result.isCorrect;
+
+            // Get the option text for display
+            const optionElements = document.querySelectorAll(`[name="q${q.id}"]`);
+            const optionTextMap = {};
+            optionElements.forEach(opt => {
+                // Get text after the option letter (A., B., etc.)
+                const labelText = opt.closest('label').textContent.trim().substring(2).trim(); 
+                optionTextMap[opt.value] = labelText;
+            });
+            const userAnswerText = result.userAnswer !== 'N/A' ? optionTextMap[result.userAnswer] : 'No Answer';
+            const correctAnswerText = optionTextMap[q.answer];
+
+            reviewArea.innerHTML += `
+                <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                    <p><strong>Question ${q.id}:</strong> ${q.text}</p>
+                    <p>Your Answer: ${isCorrect ? '<span style="color: #28a745;">&#10004; ' : '<span style="color: #dc3545;">&#10008; '} ${userAnswerText}</span></p>
+                    ${!isCorrect ? `<p>Correct Answer: <span style="color: #28a745;">${correctAnswerText}</span></p>` : ''}
+                    <div class="rationale">
+                        <strong>Explanation:</strong> ${q.rationale}
+                    </div>
+                </div>
+            `;
+        });
+        
+        resultsContainer.style.display = 'block';
+    }
+
+    // --- Event Listeners ---
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            showQuestion(currentQuestion);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentQuestion < totalQuestions - 1) {
+            currentQuestion++;
+            showQuestion(currentQuestion);
+        }
+    });
+
+    submitBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        calculateScore();
+    });
+
+    // Start the whole process
+    initializeQuiz();
+</script>
+
+</body>
+</html>
